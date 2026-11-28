@@ -71,6 +71,19 @@ public abstract class StyleMixin implements StyleDuck {
         context.drawOrderedTooltip(tr, text, x, y);
     }
 
+    @Override
+    public void mid$drawModifiedCharmTooltip(DrawContext context, TextRenderer tr, int x, int y) {
+        assert getHoverEvent() != null;
+        Text sourceText = getHoverEvent().getValue(HoverEvent.Action.SHOW_TEXT);
+
+        List<OrderedText> text = new ArrayList<>(tr.wrapLines(sourceText, Math.max(context.getScaledWindowWidth() / 2, 200)));
+
+        text.add(OrderedText.EMPTY);
+        text.add(Text.literal("[Shift] + Click to open the Builder").setStyle(Styles.RESET_BOLD_TEXT).asOrderedText());
+
+        context.drawOrderedTooltip(tr, text, x, y);
+    }
+
     @Unique
     private OrderedText mid$agilityArmor() {
         StringBuilder builder = new StringBuilder();

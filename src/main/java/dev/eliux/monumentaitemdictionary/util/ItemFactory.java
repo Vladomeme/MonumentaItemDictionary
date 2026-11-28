@@ -2,10 +2,14 @@ package dev.eliux.monumentaitemdictionary.util;
 
 import dev.eliux.monumentaitemdictionary.gui.item.DictionaryItem;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayNetworkHandler;
+import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.*;
+import net.minecraft.network.packet.c2s.play.CreativeInventoryActionC2SPacket;
 import net.minecraft.registry.tag.ItemTags;
 
 public class ItemFactory {
