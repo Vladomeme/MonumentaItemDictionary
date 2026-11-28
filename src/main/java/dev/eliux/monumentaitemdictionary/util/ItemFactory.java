@@ -10,6 +10,7 @@ import dev.eliux.monumentaitemdictionary.gui.item.DictionaryItem;
 import net.minecraft.block.entity.BannerPattern;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BannerPatternsComponent;
@@ -18,10 +19,12 @@ import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.datafixer.fix.BannerPatternFormatFix;
 import net.minecraft.datafixer.fix.ItemStackComponentizationFix;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.*;
+import net.minecraft.network.packet.c2s.play.CreativeInventoryActionC2SPacket;
 import net.minecraft.potion.Potion;
 import net.minecraft.registry.*;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -153,10 +156,21 @@ public class ItemFactory {
     }
 
     public static void giveItemToClientPlayer(ItemStack item, int count) {
-        if (MinecraftClient.getInstance().player != null) {
-            ItemStack finalItem = item.copy();
-            finalItem.setCount(count);
-            MinecraftClient.getInstance().player.getInventory().insertStack(finalItem);
+        ClientPlayerEntity player = MinecraftClient.getInstance().player;
+        ClientPlayNetworkHandler nh = MinecraftClient.getInstance().getNetworkHandler();
+        if (player == null || nh == null) return;
+
+        PlayerInventory inventory = player.getInventory();
+        ItemStack stack = item.copyWithCount(count);
+
+        int slot = inventory.getOccupiedSlotWithRoomForStack(stack);
+        if (slot == -1) slot = inventory.getEmptySlot();
+        if (slot == -1) {
+            player.dropItem(stack, false, false);
+            nh.sendPacket(new CreativeInventoryActionC2SPacket(-1, stack));
+            return;
         }
+        inventory.setStack(slot, stack);
+        nh.sendPacket(new CreativeInventoryActionC2SPacket(slot + 36, stack));
     }
 }
