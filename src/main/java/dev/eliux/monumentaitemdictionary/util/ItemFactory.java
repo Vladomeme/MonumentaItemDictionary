@@ -79,10 +79,21 @@ public class ItemFactory {
     }
 
     public static void giveItemToClientPlayer(ItemStack item, int count) {
-        if (MinecraftClient.getInstance().player != null) {
-            ItemStack finalItem = item.copy();
-            finalItem.setCount(count);
-            MinecraftClient.getInstance().player.getInventory().insertStack(finalItem);
+        ClientPlayerEntity player = MinecraftClient.getInstance().player;
+        ClientPlayNetworkHandler nh = MinecraftClient.getInstance().getNetworkHandler();
+        if (player == null || nh == null) return;
+
+        PlayerInventory inventory = player.getInventory();
+        ItemStack stack = item.copyWithCount(count);
+
+        int slot = inventory.getOccupiedSlotWithRoomForStack(stack);
+        if (slot == -1) slot = inventory.getEmptySlot();
+        if (slot == -1) {
+            player.dropItem(stack, false, false);
+            nh.sendPacket(new CreativeInventoryActionC2SPacket(-1, stack));
+            return;
         }
+        inventory.setStack(slot, stack);
+        nh.sendPacket(new CreativeInventoryActionC2SPacket(slot + 36, stack));
     }
 }

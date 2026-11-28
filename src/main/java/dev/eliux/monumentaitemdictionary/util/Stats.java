@@ -157,7 +157,7 @@ public class Stats {
         spellDamage = spellPowerPercent.duplicate().mulP(magicDamagePercent);
         spellCooldownPercent = new Percentage(100, true).mul(pow(0.95, statValue("aptitude") - statValue("ineptitude")), false);
 
-        lifeDrainOnCrit = sqrt(statValue("life_drain")) * 1.5 / (pow(clamp(attackSpeed, 0.5, 1.6), 1.5)) * healingRate.val;
+        lifeDrainOnCrit = sqrt(statValue("life_drain")) * 1.5 / (pow(Math.min(Math.max(attackSpeed, 0.5), 1.6), 1.5)) * healingRate.val;
         lifeDrainOnCritPercent = new Percentage((lifeDrainOnCrit / healthFinal), false);
     }
 

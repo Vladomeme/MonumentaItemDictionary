@@ -771,7 +771,7 @@ public class DictionaryController {
         }
 
         if (options.isEmpty()) return null;
-        if (options.size() == 1) return options.getFirst();
+        if (options.size() == 1) return options.get(0);
 
         for (DictionaryItem item : options) {
             if ((isExalted && item.region() == ItemRegion.RING) || (!isExalted && item.region() != ItemRegion.RING)) return item;

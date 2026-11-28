@@ -18,7 +18,6 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.item.Item;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.Items;
 import net.minecraft.screen.slot.Slot;
@@ -231,7 +230,7 @@ public abstract class ScreenMixin {
         }
 
         int id = Mid.controller.generateNewId();
-        DictionaryBuild build = new DictionaryBuild(lines[0], items, List.of(), items.getFirst(), region,
+        DictionaryBuild build = new DictionaryBuild(lines[0], items, List.of(), items.get(0), region,
                 PlayerClass.NO_CLASS,Specialization.NO_SPECIALIZATION, false, id);
 
         MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
