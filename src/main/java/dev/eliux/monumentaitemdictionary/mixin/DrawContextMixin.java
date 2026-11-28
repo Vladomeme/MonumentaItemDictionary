@@ -7,6 +7,7 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.*;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -28,8 +29,12 @@ public abstract class DrawContextMixin {
         if (text == null) return;
 
         String[] lines = text.getString().split("\n");
-        if (!lines[0].endsWith("'s Equipment")) return;
+        if (lines[0].endsWith("'s Equipment")) onEquipment(textRenderer, style, x, y, lines, ci);
+        else if (lines[0].contains("'s Charms")) onCharms(textRenderer, style, x, y, ci);
+    }
 
+    @Unique
+    private void onEquipment(TextRenderer textRenderer, Style style, int x, int y, String[] lines, CallbackInfo ci) {
         //stats are calculated once per style instance
         if (((StyleDuck) style).mid$getStats() != null) {
             ((StyleDuck) style).mid$drawModifiedTooltip((DrawContext) (Object) this, textRenderer, x, y);
@@ -72,6 +77,12 @@ public abstract class DrawContextMixin {
 
         ((StyleDuck) style).mid$setStats(new Stats(items, List.of(), List.of(), 100, region));
         ((StyleDuck) style).mid$drawModifiedTooltip((DrawContext) (Object) this, textRenderer, x, y);
+        ci.cancel();
+    }
+
+    @Unique
+    private void onCharms(TextRenderer textRenderer, Style style, int x, int y, CallbackInfo ci) {
+        ((StyleDuck) style).mid$drawModifiedCharmTooltip((DrawContext) (Object) this, textRenderer, x, y);
         ci.cancel();
     }
 }

@@ -163,8 +163,8 @@ public abstract class ScreenMixin {
 
         List<Integer> slotsInOrderOfBuildRightSide = Arrays.asList(52, 25, 26, 35, 44, 53);
         List<Integer> slotsInOrderOfBuildLeftSide = Arrays.asList(46, 19, 18, 27, 36, 45);
-        itemsFromBuild = getItemsFromOneSide(client, slots, controller, slotsInOrderOfBuildLeftSide);
-        if (itemsFromBuild.stream().allMatch(Objects::isNull)) itemsFromBuild = getItemsFromOneSide(client, slots, controller, slotsInOrderOfBuildRightSide);
+        itemsFromBuild = getItemsFromOneSide(client, slots, controller, slotsInOrderOfBuildRightSide);
+        if (itemsFromBuild.stream().allMatch(Objects::isNull)) itemsFromBuild = getItemsFromOneSide(client, slots, controller, slotsInOrderOfBuildLeftSide);
 
         int id = controller.generateNewId();
         return new DictionaryBuild("", itemsFromBuild, List.of(), null, region, PlayerClass.NO_CLASS, Specialization.NO_SPECIALIZATION, false, id);
@@ -196,8 +196,12 @@ public abstract class ScreenMixin {
         if (text == null) return;
 
         String[] lines = text.getString().split("\n");
-        if (!lines[0].endsWith("'s Equipment")) return;
+        if (lines[0].endsWith("'s Equipment")) onEquipment(lines);
+        else if (lines[0].contains("'s Charms")) onCharms(lines);
+    }
 
+    @Unique
+    private void onEquipment(String[] lines) {
         List<DictionaryItem> items = new ArrayList<>();
         int[] itemOrder = new int[]{6, 5, 1, 2, 3, 4};
         boolean hasRingItems = false;
@@ -232,7 +236,31 @@ public abstract class ScreenMixin {
 
         int id = Mid.controller.generateNewId();
         DictionaryBuild build = new DictionaryBuild(lines[0], items, List.of(), items.getFirst(), region,
-                PlayerClass.NO_CLASS,Specialization.NO_SPECIALIZATION, false, id);
+                PlayerClass.NO_CLASS, Specialization.NO_SPECIALIZATION, false, id);
+
+        MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        close();
+        Mid.controller.open(Mid.controller.builderGui);
+        Mid.controller.builderGui.loadItems(build);
+    }
+
+
+
+    @Unique
+    private void onCharms(String[] lines) {
+        List<DictionaryCharm> charms = new ArrayList<>();
+        for (int i = 1; i != lines.length; i++) {
+            DictionaryCharm charm = Mid.controller.getCharmByName(lines[i].substring(1, lines[i].length() - 1));
+            if (charm != null) charms.add(charm);
+        }
+
+        int index = lines[0].indexOf('(');
+        String title = index > 1 ? lines[0].substring(0, index - 1) : lines[0];
+        List<DictionaryItem> items = Arrays.asList(null, null, null, null, null, null);
+
+        int id = Mid.controller.generateNewId();
+        DictionaryBuild build = new DictionaryBuild(title, items, charms, null, ItemRegion.RING,
+                PlayerClass.NO_CLASS, Specialization.NO_SPECIALIZATION, false, id);
 
         MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         close();
