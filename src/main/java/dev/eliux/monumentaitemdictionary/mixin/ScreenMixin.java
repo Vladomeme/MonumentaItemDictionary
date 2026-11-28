@@ -142,8 +142,13 @@ public abstract class ScreenMixin {
         if (!slotItemNames.get(45).equals("Class Excluded")) {
             String classInfo = slotItemNames.get(47);
             if (classInfo != null && !classInfo.isEmpty()) {
-                buildClass = PlayerClass.of(classInfo.substring(0, classInfo.indexOf(" ")));
-                specializationName = Specialization.of(classInfo.substring(classInfo.indexOf("(") + 1, classInfo.indexOf(")")));
+                if (classInfo.contains(" "))
+                    buildClass = PlayerClass.of(classInfo.substring(0, classInfo.indexOf(" ")));
+                else
+                    buildClass = PlayerClass.of(classInfo);
+
+                if (classInfo.contains("("))
+                    specializationName = Specialization.of(classInfo.substring(classInfo.indexOf("(") + 1, classInfo.indexOf(")")));
             }
         }
 
@@ -242,8 +247,6 @@ public abstract class ScreenMixin {
         Mid.controller.open(Mid.controller.builderGui);
         Mid.controller.builderGui.loadItems(build);
     }
-
-
 
     @Unique
     private void onCharms(String[] lines) {
