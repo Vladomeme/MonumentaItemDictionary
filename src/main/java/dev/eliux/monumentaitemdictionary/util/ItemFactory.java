@@ -163,14 +163,13 @@ public class ItemFactory {
         PlayerInventory inventory = player.getInventory();
         ItemStack stack = item.copyWithCount(count);
 
-        int slot = inventory.getOccupiedSlotWithRoomForStack(stack);
-        if (slot == -1) slot = inventory.getEmptySlot();
+        int slot = inventory.getEmptySlot();
         if (slot == -1) {
             player.dropItem(stack, false, false);
             nh.sendPacket(new CreativeInventoryActionC2SPacket(-1, stack));
             return;
         }
         inventory.setStack(slot, stack);
-        nh.sendPacket(new CreativeInventoryActionC2SPacket(slot + 36, stack));
+        nh.sendPacket(new CreativeInventoryActionC2SPacket(slot < 9 ? slot + 36 : slot, stack));
     }
 }
