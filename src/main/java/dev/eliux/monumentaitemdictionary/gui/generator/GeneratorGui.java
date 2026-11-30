@@ -202,6 +202,8 @@ public class GeneratorGui extends Screen implements LazyScreen {
         context.getMatrices().pop();
 
         giveButton.render(context, mouseX, mouseY, delta);
+        if (giveButton.isMouseOver(mouseX, mouseY))
+            context.drawTooltip(textRenderer, Text.of("Shift-click to generate a full stack"), mouseX, mouseY);
 
         if (lastFocused == DictionaryItem.class && focusedItem.hasMasterwork()) {
             context.getMatrices().push();
