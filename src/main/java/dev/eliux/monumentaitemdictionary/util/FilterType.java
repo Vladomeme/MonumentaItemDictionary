@@ -2,14 +2,20 @@ package dev.eliux.monumentaitemdictionary.util;
 
 import dev.eliux.monumentaitemdictionary.Mid;
 import dev.eliux.monumentaitemdictionary.gui.builder.DictionaryBuild;
+import dev.eliux.monumentaitemdictionary.gui.card.DictionaryCard;
 import dev.eliux.monumentaitemdictionary.gui.charm.DictionaryCharm;
 import dev.eliux.monumentaitemdictionary.gui.item.DictionaryItem;
 import dev.eliux.monumentaitemdictionary.gui.item.ItemDictionaryGui;
 import dev.eliux.monumentaitemdictionary.gui.widgets.DropdownWidget;
+import dev.eliux.monumentaitemdictionary.util.enums.card.CardRarity;
+import dev.eliux.monumentaitemdictionary.util.enums.card.CardTier;
+import dev.eliux.monumentaitemdictionary.util.enums.card.CardType;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
+import oshi.util.tuples.Pair;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static dev.eliux.monumentaitemdictionary.util.FilterComparator.Range.*;
@@ -232,6 +238,99 @@ public enum FilterType {
         }
     },
 
+    CARD_TYPE ("Card Type", PRESENCE, true) {
+        void setChoices(DropdownWidget widget) {
+            widget.setChoices(Arrays.stream(CardType.values()).map(card -> card.display).toList());
+        }
+
+        Object parseValue(String value) {
+            return CardType.of(value);
+        }
+
+        boolean test(Object object, FilterComparator comparator, Object fValue, double fConstant) {
+            if (object instanceof DictionaryCard card) return comparator.test(card.type().equals(fValue));
+            return unexpectedType(this, object);
+        }
+    },
+    CARD_TIER ("Card Tier", PRESENCE, true) {
+        void setChoices(DropdownWidget widget) {
+            widget.setChoices(Arrays.stream(CardTier.values()).map(card -> card.display).toList());
+        }
+
+        Object parseValue(String value) {
+            return CardTier.of(value);
+        }
+
+        boolean test(Object object, FilterComparator comparator, Object fValue, double fConstant) {
+            if (object instanceof DictionaryCard card) return comparator.test(card.tier().equals(fValue));
+            return unexpectedType(this, object);
+        }
+    },
+    CARD_RARITY ("Rarity", PRESENCE, true) {
+        void setChoices(DropdownWidget widget) {
+            widget.setChoices(Arrays.stream(CardRarity.values()).map(card -> card.display).toList());
+        }
+
+        Object parseValue(String value) {
+            return CardRarity.of(value);
+        }
+
+        boolean test(Object object, FilterComparator comparator, Object fValue, double fConstant) {
+            if (object instanceof DictionaryCard card) return comparator.test(card.rarity().equals(fValue));
+            return unexpectedType(this, object);
+        }
+    },
+    CARD_SPECIES ("Species", PRESENCE, true) {
+        void setChoices(DropdownWidget widget) {
+            widget.setChoices(Mid.controller.allCardSpecies);
+        }
+
+        boolean test(Object object, FilterComparator comparator, Object fValue, double fConstant) {
+            if (object instanceof DictionaryCard card) return comparator.test(card.species().contains((String) fValue));
+            return unexpectedType(this, object);
+        }
+    },
+    CARD_MANA_COST ("Mana Cost", NUMERIC, false) {
+        void setChoices(DropdownWidget widget) {
+            widget.setChoices(List.of());
+        }
+
+        boolean test(Object object, FilterComparator comparator, Object fValue, double fConstant) {
+            if (object instanceof DictionaryCard card) return comparator.test(card.manaCost().stream().mapToInt(Pair::getB).sum(), fConstant);
+            return unexpectedType(this, object);
+        }
+    },
+    CARD_POWER ("Damage", NUMERIC, false) {
+        void setChoices(DropdownWidget widget) {
+            widget.setChoices(List.of());
+        }
+
+        boolean test(Object object, FilterComparator comparator, Object fValue, double fConstant) {
+            if (object instanceof DictionaryCard card) return comparator.test(card.health(), fConstant);
+            return unexpectedType(this, object);
+        }
+    },
+    CARD_HEALTH ("Health", NUMERIC, false) {
+        void setChoices(DropdownWidget widget) {
+            widget.setChoices(List.of());
+        }
+
+        boolean test(Object object, FilterComparator comparator, Object fValue, double fConstant) {
+            if (object instanceof DictionaryCard card) return comparator.test(card.power(), fConstant);
+            return unexpectedType(this, object);
+        }
+    },
+    CARD_OBTAINABLE ("Obtainable", PRESENCE, true) {
+        void setChoices(DropdownWidget widget) {
+            widget.setChoices(List.of("True", "False"));
+        }
+
+        boolean test(Object object, FilterComparator comparator, Object fValue, double fConstant) {
+            if (object instanceof DictionaryCard card) return comparator.test(fValue.equals("True") == card.obtainable());
+            return unexpectedType(this, object);
+        }
+    },
+
     BUILD_CLASS ("Build Class", PRESENCE, true) {
         void setChoices(DropdownWidget widget) {
             widget.setChoices(Mid.controller.allCharmClasses);
@@ -290,6 +389,15 @@ public enum FilterType {
             case "Charm Power" -> CHARM_POWER;
             case "Charm Stat" -> CHARM_STAT;
             case "Charm Base Item" -> CHARM_BASE_ITEM;
+
+            case "Card Type" -> CARD_TYPE;
+            case "Card Tier" -> CARD_TIER;
+            case "Rarity" -> CARD_RARITY;
+            case "Species" -> CARD_SPECIES;
+            case "Mana Cost" -> CARD_MANA_COST;
+            case "Damage" -> CARD_POWER;
+            case "Health" -> CARD_HEALTH;
+            case "Obtainable" -> CARD_OBTAINABLE;
 
             case "Build Class" -> BUILD_CLASS;
             case "Specialization" -> SPECIALIZATION;

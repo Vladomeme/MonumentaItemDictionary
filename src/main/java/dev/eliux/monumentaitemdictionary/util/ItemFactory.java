@@ -1,5 +1,6 @@
 package dev.eliux.monumentaitemdictionary.util;
 
+import dev.eliux.monumentaitemdictionary.gui.card.DictionaryCard;
 import dev.eliux.monumentaitemdictionary.gui.item.DictionaryItem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
@@ -65,6 +66,12 @@ public class ItemFactory {
     private static void applyBlockEntityTag(ItemStack stack, NbtCompound source) {
         if (source.contains("BlockEntityTag"))
             stack.getOrCreateNbt().put("BlockEntityTag", source.getCompound("BlockEntityTag").copy());
+    }
+
+    public static ItemStack fromCard(DictionaryCard card) {
+        ItemStack stack = fromBase(Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE);
+        stack.getOrCreateNbt().putInt("CustomModelData", 6000 + card.id());
+        return stack;
     }
 
     public static ItemStack fromBaseWithNbt(Item baseItem, NbtCompound nbt) {
