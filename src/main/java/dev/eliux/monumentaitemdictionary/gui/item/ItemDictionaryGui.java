@@ -44,6 +44,7 @@ public class ItemDictionaryGui extends Screen implements LazyScreen {
     private ItemIconButtonWidget reloadItemsButton;
     private ItemIconButtonWidget builderGuiButton;
     private ItemIconButtonWidget showCharmsButton;
+    private ItemIconButtonWidget showCardsButton;
     private ItemIconButtonWidget filterButton;
     private ItemIconButtonWidget resetFilterButton;
     private ItemIconButtonWidget minMasterworkButton;
@@ -96,6 +97,10 @@ public class ItemDictionaryGui extends Screen implements LazyScreen {
         showCharmsButton = new ItemIconButtonWidget(width - sideMenuWidth + 10, labelMenuHeight + 10,
                 (button) -> controller.open(controller.charmGui),
                 Text.literal("Charm Data").setStyle(Styles.YELLOW), Items.GLOWSTONE_DUST, "");
+
+        showCardsButton = new ItemIconButtonWidget(width - sideMenuWidth + 10, labelMenuHeight + 40,
+                (button) -> controller.open(controller.cardGui),
+                Text.literal("Card Data").setStyle(Styles.PURPLE), Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE, "");
 
         filterButton = new ItemIconButtonWidget(width - sideMenuWidth + 10, height - 30,
                 (button) -> controller.open(controller.itemFilterGui),
@@ -211,6 +216,7 @@ public class ItemDictionaryGui extends Screen implements LazyScreen {
         if (!isGettingBuildItem) {
             builderGuiButton.render(context, mouseX, mouseY, delta);
             showCharmsButton.render(context, mouseX, mouseY, delta);
+            showCardsButton.render(context, mouseX, mouseY, delta);
         }
         else builderButton.render(context, mouseX, mouseY, delta);
         context.getMatrices().pop();
@@ -313,6 +319,7 @@ public class ItemDictionaryGui extends Screen implements LazyScreen {
         if (!isGettingBuildItem) {
             builderGuiButton.mouseClicked(mouseX, mouseY, button);
             showCharmsButton.mouseClicked(mouseX, mouseY, button);
+            showCardsButton.mouseClicked(mouseX, mouseY, button);
         }
         else builderButton.mouseClicked(mouseX, mouseY, button);
 
@@ -502,6 +509,9 @@ public class ItemDictionaryGui extends Screen implements LazyScreen {
 
         showCharmsButton.setX(width - sideMenuWidth + 10);
         showCharmsButton.setY(labelMenuHeight + 10);
+
+        showCardsButton.setX(width - sideMenuWidth + 10);
+        showCardsButton.setY(labelMenuHeight + 40);
 
         filterButton.setX(width - sideMenuWidth + 10);
         filterButton.setY(height - 30);

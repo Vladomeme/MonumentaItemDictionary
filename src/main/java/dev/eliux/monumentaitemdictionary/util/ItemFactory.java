@@ -6,6 +6,7 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import dev.eliux.monumentaitemdictionary.Mid;
+import dev.eliux.monumentaitemdictionary.gui.card.DictionaryCard;
 import dev.eliux.monumentaitemdictionary.gui.item.DictionaryItem;
 import net.minecraft.block.entity.BannerPattern;
 import net.minecraft.client.MinecraftClient;
@@ -13,10 +14,7 @@ import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.BannerPatternsComponent;
-import net.minecraft.component.type.DyedColorComponent;
-import net.minecraft.component.type.PotionContentsComponent;
-import net.minecraft.component.type.ProfileComponent;
+import net.minecraft.component.type.*;
 import net.minecraft.datafixer.fix.BannerPatternFormatFix;
 import net.minecraft.datafixer.fix.ItemStackComponentizationFix;
 import net.minecraft.entity.player.PlayerInventory;
@@ -126,6 +124,12 @@ public class ItemFactory {
                 stack.set(DataComponentTypes.BANNER_PATTERNS, new BannerPatternsComponent(layers));
             }
         }
+    }
+
+    public static ItemStack fromCard(DictionaryCard card) {
+        ItemStack stack = fromBase(Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE);
+        stack.set(DataComponentTypes.CUSTOM_MODEL_DATA, new CustomModelDataComponent(6000 + card.id()));
+        return stack;
     }
 
     public static ItemStack fromBaseWithNbt(Item baseItem, NbtCompound nbt) {

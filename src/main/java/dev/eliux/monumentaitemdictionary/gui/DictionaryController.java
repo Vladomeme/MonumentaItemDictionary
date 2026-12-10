@@ -6,6 +6,8 @@ import dev.eliux.monumentaitemdictionary.Mid;
 import dev.eliux.monumentaitemdictionary.gui.builder.BuildDictionaryGui;
 import dev.eliux.monumentaitemdictionary.gui.builder.BuilderGui;
 import dev.eliux.monumentaitemdictionary.gui.builder.DictionaryBuild;
+import dev.eliux.monumentaitemdictionary.gui.card.CardDictionaryGui;
+import dev.eliux.monumentaitemdictionary.gui.card.DictionaryCard;
 import dev.eliux.monumentaitemdictionary.gui.charm.CharmDictionaryGui;
 import dev.eliux.monumentaitemdictionary.gui.charm.DictionaryCharm;
 import dev.eliux.monumentaitemdictionary.gui.filter.FilterGui;
@@ -13,6 +15,10 @@ import dev.eliux.monumentaitemdictionary.gui.generator.GeneratorGui;
 import dev.eliux.monumentaitemdictionary.gui.item.DictionaryItem;
 import dev.eliux.monumentaitemdictionary.gui.item.ItemDictionaryGui;
 import dev.eliux.monumentaitemdictionary.util.*;
+import dev.eliux.monumentaitemdictionary.util.enums.card.CardRarity;
+import dev.eliux.monumentaitemdictionary.util.enums.card.CardTier;
+import dev.eliux.monumentaitemdictionary.util.enums.card.CardType;
+import dev.eliux.monumentaitemdictionary.util.enums.card.ManaType;
 import dev.eliux.monumentaitemdictionary.web.WebManager;
 
 import java.nio.charset.StandardCharsets;
@@ -53,10 +59,14 @@ public class DictionaryController {
     public List<String> allCharmStats;
     public List<String> allCharmBaseItems;
 
+    public List<String> allCardSpecies;
+
     public final List<DictionaryItem> items;
     public List<DictionaryItem> validItems;
     public final List<DictionaryCharm> charms;
     public List<DictionaryCharm> validCharms;
+    public final List<DictionaryCard> cards;
+    public List<DictionaryCard> validCards;
     public List<DictionaryBuild> builds;
     public List<DictionaryBuild> validBuilds;
 
@@ -66,11 +76,13 @@ public class DictionaryController {
 
     public final ItemDictionaryGui itemGui;
     public final CharmDictionaryGui charmGui;
+    public final CardDictionaryGui cardGui;
     public final BuildDictionaryGui buildDictionaryGui;
     public final BuilderGui builderGui;
     public final GeneratorGui generatorGui;
     public final FilterGui itemFilterGui;
     public final FilterGui charmFilterGui;
+    public final FilterGui cardFilterGui;
     public final FilterGui buildFilterGui;
 
     public Screen lastOpenedScreen = null;
@@ -81,6 +93,8 @@ public class DictionaryController {
         validItems = new ArrayList<>();
         charms = new ArrayList<>();
         validCharms = new ArrayList<>();
+        cards = new ArrayList<>();
+        validCards = new ArrayList<>();
         builds = new ArrayList<>();
         validBuilds = new ArrayList<>();
 
@@ -88,10 +102,12 @@ public class DictionaryController {
         loadSkills();
         loadItems();
         loadCharms();
+        loadCards();
         loadBuilds();
 
         itemGui = new ItemDictionaryGui(Text.literal("Monumenta Item Dictionary"), this);
         charmGui = new CharmDictionaryGui(Text.literal("Monumenta Charm Dictionary"), this);
+        cardGui = new CardDictionaryGui(Text.literal("Monumenta Card Dictionary"), this);
         buildDictionaryGui = new BuildDictionaryGui(Text.literal("Build Dictionary Menu"), this);
         builderGui = new BuilderGui(Text.literal("Builder Menu"), this);
 
@@ -99,12 +115,16 @@ public class DictionaryController {
                 FilterType.ITEM_TYPE, FilterType.ITEM_STAT, FilterType.ITEM_BASE_ITEM, FilterType.ITEM_EFFECT);
         List<FilterType> charmFilterTypes = List.of(FilterType.CHARM_TIER, FilterType.CHARM_LOCATION, FilterType.SKILL_MODIFIER,
                 FilterType.CHARM_CLASS, FilterType.CHARM_POWER, FilterType.CHARM_STAT, FilterType.CHARM_BASE_ITEM);
+        List<FilterType> cardFilterTypes = List.of(FilterType.CARD_TYPE, FilterType.CARD_TIER, FilterType.CARD_RARITY,
+                FilterType.CARD_SPECIES, FilterType.CARD_MANA_COST, FilterType.CARD_POWER, FilterType.CARD_HEALTH, FilterType.CARD_OBTAINABLE);
         List<FilterType> buildFilterTypes = List.of(FilterType.REGION, FilterType.BUILD_CLASS, FilterType.SPECIALIZATION);
 
         itemFilterGui = new FilterGui("Item Filter Menu", "Item Filters", 150,
                 itemFilterTypes, () -> open(itemGui));
         charmFilterGui = new FilterGui("Charm Filter Menu", "Charm Filters", 180,
                 charmFilterTypes, () -> open(charmGui));
+        cardFilterGui = new FilterGui("Card Filter Menu", "Card Filters", 150,
+                cardFilterTypes, () -> open(cardGui));
         buildFilterGui = new FilterGui("Build Filter Menu", "Build Filters", 150,
                 buildFilterTypes, () -> open(buildDictionaryGui));
 
@@ -119,12 +139,14 @@ public class DictionaryController {
             open(itemGui);
         else if (lastOpenedScreen instanceof CharmDictionaryGui)
             open(charmGui);
+        else if (lastOpenedScreen instanceof CardDictionaryGui)
+            open(cardGui);
         else
             open(itemGui);
     }
 
     public void open(Screen screen) {
-        if (screen instanceof ItemDictionaryGui || screen instanceof CharmDictionaryGui)
+        if (screen instanceof ItemDictionaryGui || screen instanceof CharmDictionaryGui || screen instanceof CardDictionaryGui)
             lastOpenedScreen = screen;
 
         MinecraftClient.getInstance().setScreen(screen);
@@ -193,6 +215,7 @@ public class DictionaryController {
         WebRequest locationsRequest = new WebRequest("https://api.playmonumenta.com/locations");
         WebRequest skillsRequest = new WebRequest("https://api.playmonumenta.com/skills");
         WebRequest itemsRequest = new WebRequest("https://api.playmonumenta.com/itemswithnbt");
+        WebRequest cardsRequest = new WebRequest("https://api.playmonumenta.com/runestones");
 
         WebManager.manageRequestsAsynchronous(() -> {
             if (locationsRequest.isSuccess()) {
@@ -200,11 +223,16 @@ public class DictionaryController {
             }
             if (skillsRequest.isSuccess()) {
                 writeStringData(skillsRequest.result(), "config/mid/skills.json");
+                loadSkills();
+            }
+            if (cardsRequest.isSuccess()) {
+                writeStringData(cardsRequest.result(), "config/mid/cards.json");
+                loadCards();
+                cardGui.buildCardList();
             }
             if (itemsRequest.isSuccess() && (locationsRequest.isSuccess() || new File("config/mid/locations.json").exists())) {
                 writeStringData(itemsRequest.result(), "config/mid/items.json");
                 loadLocations();
-                loadSkills();
                 loadItems();
                 itemGui.buildItemList();
                 loadCharms();
@@ -216,7 +244,7 @@ public class DictionaryController {
         }, () -> {
             isRequesting = false;
             Mid.LOGGER.info("Finished Data Request - Failure");
-        }, locationsRequest, skillsRequest, itemsRequest);
+        }, locationsRequest, skillsRequest, itemsRequest, cardsRequest);
     }
 
     public void loadBuilds() {
@@ -668,6 +696,83 @@ public class DictionaryController {
         allCharmBaseItems.sort(null);
     }
 
+    public void loadCards() {
+        Set<String> cardSpeciesSet = new HashSet<>();
+
+        JsonObject data = new Gson().fromJson(readStringData("config/mid/cards.json"), JsonObject.class);
+
+        if (!data.has("cards")) return;
+        JsonArray jsonArray = data.getAsJsonArray("cards");
+
+        for (JsonElement cardElement : jsonArray) {
+            JsonObject cardObject = cardElement.getAsJsonObject();
+
+            String name = "";
+            if (cardObject.has("name"))
+                name = cardObject.get("name").getAsString();
+
+            String[] description = new String[0];
+            if (cardObject.has("description"))
+                description = cardObject.get("description").getAsString().split("\n");
+
+            int id = 0;
+            if (cardObject.has("id"))
+                id = cardObject.get("id").getAsInt();
+
+            List<Pair<ManaType, Integer>> manaCost = new ArrayList<>();
+            if (cardObject.has("mana_cost")) {
+                JsonObject manaCostObject = cardObject.get("mana_cost").getAsJsonObject();
+                for (Map.Entry<String, JsonElement> entry : manaCostObject.entrySet()) {
+                    ManaType manaType = ManaType.of(entry.getKey());
+                    int cost = entry.getValue().getAsInt();
+                    manaCost.add(new Pair<>(manaType, cost));
+                }
+            }
+            manaCost.sort(Comparator.comparingInt(o -> o.getA().ordinal()));
+
+            int power = 0;
+            if (cardObject.has("power"))
+                power = cardObject.get("power").getAsInt();
+
+            int health = 0;
+            if (cardObject.has("health"))
+                health = cardObject.get("health").getAsInt();
+
+            CardType type = CardType.MOB;
+            if (cardObject.has("type"))
+                type = CardType.of(cardObject.get("type").getAsString());
+
+            CardTier tier = CardTier.NORMAL;
+            if (cardObject.has("tier"))
+                tier = CardTier.of(cardObject.get("tier").getAsString());
+
+            CardRarity rarity = CardRarity.COMMON;
+            if (cardObject.has("rarity"))
+                rarity = CardRarity.of(cardObject.get("rarity").getAsString());
+
+            List<String> species = new ArrayList<>();
+            if (cardObject.has("species")) {
+                JsonArray speciesArray = cardObject.get("species").getAsJsonArray();
+                for (JsonElement entry : speciesArray) {
+                    String s = entry.getAsString();
+                    species.add(s);
+                    cardSpeciesSet.add(s);
+                }
+            }
+
+            boolean obtainable = true;
+            if (cardObject.has("obtainable"))
+                obtainable = cardObject.get("obtainable").getAsBoolean();
+
+            cards.add(new DictionaryCard(name, description, id, manaCost, power, health, type, tier, rarity, species, obtainable));
+        }
+
+        cards.sort(DictionaryCard::compareTo);
+
+        allCardSpecies = new ArrayList<>(cardSpeciesSet);
+        allCardSpecies.sort(null);
+    }
+
     public void refreshItems() {
         validItems = new ArrayList<>();
 
@@ -738,6 +843,24 @@ public class DictionaryController {
             }
             return 0;
         });
+    }
+
+    public void refreshCards() {
+        validCards = new ArrayList<>();
+
+        String nameFilter = cardGui.searchBar != null ? cardGui.searchBar.getText() : "";
+        boolean hasNameFilter = !nameFilter.isEmpty();
+
+        cardLoop:
+        for (DictionaryCard card : cards) {
+            for (Filter filter : cardFilterGui.filters) {
+                if (filter == null || filter.isEmpty()) continue;
+                if (filter.blocks(card)) continue cardLoop;
+            }
+            if (hasNameFilter && !StringUtils.containsIgnoreCase(card.name(), nameFilter)) continue;
+
+            validCards.add(card);
+        }
     }
 
     public void refreshBuilds() {

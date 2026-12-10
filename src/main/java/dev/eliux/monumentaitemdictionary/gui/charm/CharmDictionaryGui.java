@@ -41,9 +41,10 @@ public class CharmDictionaryGui extends Screen implements LazyScreen {
     public TextFieldWidget searchBar;
     private ItemIconButtonWidget reloadCharmsButton;
     private ItemIconButtonWidget showItemsButton;
+    private ItemIconButtonWidget showCardsButton;
     private ItemIconButtonWidget filterButton;
     private ItemIconButtonWidget resetFilterButton;
-    private ItemIconButtonWidget tipsMasterworkButton;
+    private ItemIconButtonWidget tipsButton;
 
     public final DictionaryController controller;
     private ItemIconButtonWidget buildDictionaryButton;
@@ -83,6 +84,10 @@ public class CharmDictionaryGui extends Screen implements LazyScreen {
                 (button) -> controller.open(controller.itemGui),
                 Text.literal("Item Data").setStyle(Styles.BLUE), Items.IRON_CHESTPLATE, "");
 
+        showCardsButton = new ItemIconButtonWidget(width - sideMenuWidth + 10, labelMenuHeight + 40,
+                (button) -> controller.open(controller.cardGui),
+                Text.literal("Card Data").setStyle(Styles.PURPLE), Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE, "");
+
         buildDictionaryButton = new ItemIconButtonWidget(55, 5,
                 (button) -> controller.open(controller.buildDictionaryGui),
                 Text.literal("Open Builder GUI"), Items.IRON_CHESTPLATE, "");
@@ -105,7 +110,7 @@ public class CharmDictionaryGui extends Screen implements LazyScreen {
                     buildCharmList();
                 }, Text.literal("Reset Filters").setStyle(Styles.RED), Items.BARRIER, "");
 
-        tipsMasterworkButton = new ItemIconButtonWidget(30, 5,
+        tipsButton = new ItemIconButtonWidget(30, 5,
                 (button) -> Util.getOperatingSystem().open("https://github.com/Vladomeme/MonumentaItemDictionary"),
                 List.of(
                         Text.literal("Tips").setStyle(Styles.WHITE),
@@ -181,10 +186,11 @@ public class CharmDictionaryGui extends Screen implements LazyScreen {
         reloadCharmsButton.render(context, mouseX, mouseY, delta);
         filterButton.render(context, mouseX, mouseY, delta);
         resetFilterButton.render(context, mouseX, mouseY, delta);
-        tipsMasterworkButton.render(context, mouseX, mouseY, delta);
+        tipsButton.render(context, mouseX, mouseY, delta);
 
         if (!isGettingBuildCharm) {
             showItemsButton.render(context, mouseX, mouseY, delta);
+            showCardsButton.render(context, mouseX, mouseY, delta);
             buildDictionaryButton.render(context, mouseX, mouseY, delta);
         }
         else builderButton.render(context, mouseX, mouseY, delta);
@@ -270,10 +276,11 @@ public class CharmDictionaryGui extends Screen implements LazyScreen {
         reloadCharmsButton.mouseClicked(mouseX, mouseY, button);
         filterButton.mouseClicked(mouseX, mouseY, button);
         resetFilterButton.mouseClicked(mouseX, mouseY, button);
-        tipsMasterworkButton.mouseClicked(mouseX, mouseY, button);
+        tipsButton.mouseClicked(mouseX, mouseY, button);
 
         if (!isGettingBuildCharm) {
             showItemsButton.mouseClicked(mouseX, mouseY, button);
+            showCardsButton.mouseClicked(mouseX, mouseY, button);
             buildDictionaryButton.mouseClicked(mouseX, mouseY, button);
         }
         else builderButton.mouseClicked(mouseX, mouseY, button);
@@ -390,6 +397,9 @@ public class CharmDictionaryGui extends Screen implements LazyScreen {
 
         showItemsButton.setX(width - sideMenuWidth + 10);
         showItemsButton.setY(labelMenuHeight + 10);
+
+        showCardsButton.setX(width - sideMenuWidth + 10);
+        showCardsButton.setY(labelMenuHeight + 40);
 
         filterButton.setX(width - sideMenuWidth + 10);
         filterButton.setY(height - 30);
