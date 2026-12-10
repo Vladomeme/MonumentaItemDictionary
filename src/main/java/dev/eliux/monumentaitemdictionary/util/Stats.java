@@ -1,11 +1,15 @@
 package dev.eliux.monumentaitemdictionary.util;
 
 import dev.eliux.monumentaitemdictionary.gui.item.DictionaryItem;
+import dev.eliux.monumentaitemdictionary.util.enums.Infusion;
+import dev.eliux.monumentaitemdictionary.util.enums.ItemRegion;
+import dev.eliux.monumentaitemdictionary.util.enums.ItemType;
+import dev.eliux.monumentaitemdictionary.util.enums.Situational;
 
 import java.util.*;
 
 import static java.lang.Math.*;
-import static dev.eliux.monumentaitemdictionary.util.Infusion.*;
+import static dev.eliux.monumentaitemdictionary.util.enums.Infusion.*;
 
 public class Stats {
 

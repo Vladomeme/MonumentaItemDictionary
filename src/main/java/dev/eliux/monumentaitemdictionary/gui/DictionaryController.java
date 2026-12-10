@@ -15,6 +15,7 @@ import dev.eliux.monumentaitemdictionary.gui.generator.GeneratorGui;
 import dev.eliux.monumentaitemdictionary.gui.item.DictionaryItem;
 import dev.eliux.monumentaitemdictionary.gui.item.ItemDictionaryGui;
 import dev.eliux.monumentaitemdictionary.util.*;
+import dev.eliux.monumentaitemdictionary.util.enums.*;
 import dev.eliux.monumentaitemdictionary.util.enums.card.CardRarity;
 import dev.eliux.monumentaitemdictionary.util.enums.card.CardTier;
 import dev.eliux.monumentaitemdictionary.util.enums.card.CardType;

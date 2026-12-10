@@ -7,6 +7,7 @@ import dev.eliux.monumentaitemdictionary.gui.charm.DictionaryCharm;
 import dev.eliux.monumentaitemdictionary.gui.item.DictionaryItem;
 import dev.eliux.monumentaitemdictionary.gui.item.ItemDictionaryGui;
 import dev.eliux.monumentaitemdictionary.gui.widgets.DropdownWidget;
+import dev.eliux.monumentaitemdictionary.util.enums.*;
 import dev.eliux.monumentaitemdictionary.util.enums.card.CardRarity;
 import dev.eliux.monumentaitemdictionary.util.enums.card.CardTier;
 import dev.eliux.monumentaitemdictionary.util.enums.card.CardType;

@@ -2,9 +2,9 @@ package dev.eliux.monumentaitemdictionary.gui.builder;
 
 import dev.eliux.monumentaitemdictionary.gui.charm.DictionaryCharm;
 import dev.eliux.monumentaitemdictionary.gui.item.DictionaryItem;
-import dev.eliux.monumentaitemdictionary.util.PlayerClass;
-import dev.eliux.monumentaitemdictionary.util.ItemRegion;
-import dev.eliux.monumentaitemdictionary.util.Specialization;
+import dev.eliux.monumentaitemdictionary.util.enums.PlayerClass;
+import dev.eliux.monumentaitemdictionary.util.enums.ItemRegion;
+import dev.eliux.monumentaitemdictionary.util.enums.Specialization;
 
 import java.util.Arrays;
 import java.util.List;
