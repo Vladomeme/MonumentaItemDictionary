@@ -5,6 +5,9 @@ import dev.eliux.monumentaitemdictionary.util.*;
 import java.util.List;
 import java.util.Objects;
 
+import dev.eliux.monumentaitemdictionary.util.enums.ItemRegion;
+import dev.eliux.monumentaitemdictionary.util.enums.ItemTier;
+import dev.eliux.monumentaitemdictionary.util.enums.ItemType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.BookScreen;
 import net.minecraft.item.Item;

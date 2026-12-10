@@ -1,4 +1,4 @@
-package dev.eliux.monumentaitemdictionary.util;
+package dev.eliux.monumentaitemdictionary.util.enums;
 
 import dev.eliux.monumentaitemdictionary.Mid;
 import net.minecraft.text.MutableText;

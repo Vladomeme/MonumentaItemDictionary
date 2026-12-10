@@ -3,6 +3,7 @@ package dev.eliux.monumentaitemdictionary.mixin;
 import dev.eliux.monumentaitemdictionary.Mid;
 import dev.eliux.monumentaitemdictionary.gui.item.DictionaryItem;
 import dev.eliux.monumentaitemdictionary.util.*;
+import dev.eliux.monumentaitemdictionary.util.enums.ItemRegion;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.*;

@@ -5,6 +5,8 @@ import dev.eliux.monumentaitemdictionary.gui.builder.BuildDictionaryGui;
 import dev.eliux.monumentaitemdictionary.gui.builder.DictionaryBuild;
 import dev.eliux.monumentaitemdictionary.gui.item.DictionaryItem;
 import dev.eliux.monumentaitemdictionary.util.*;
+import dev.eliux.monumentaitemdictionary.util.enums.ItemTier;
+import dev.eliux.monumentaitemdictionary.util.enums.PlayerClass;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;

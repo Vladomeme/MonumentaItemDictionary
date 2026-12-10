@@ -1,6 +1,9 @@
 package dev.eliux.monumentaitemdictionary.gui.charm;
 
 import dev.eliux.monumentaitemdictionary.util.*;
+import dev.eliux.monumentaitemdictionary.util.enums.ItemRegion;
+import dev.eliux.monumentaitemdictionary.util.enums.ItemTier;
+import dev.eliux.monumentaitemdictionary.util.enums.PlayerClass;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;

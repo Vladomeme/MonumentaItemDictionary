@@ -1,4 +1,4 @@
-package dev.eliux.monumentaitemdictionary.util;
+package dev.eliux.monumentaitemdictionary.util.enums;
 
 import net.minecraft.text.Text;
 

@@ -3,6 +3,7 @@ package dev.eliux.monumentaitemdictionary.util;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.eliux.monumentaitemdictionary.util.enums.PlayerClass;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;

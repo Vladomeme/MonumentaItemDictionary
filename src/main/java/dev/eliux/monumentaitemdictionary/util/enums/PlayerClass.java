@@ -1,4 +1,4 @@
-package dev.eliux.monumentaitemdictionary.util;
+package dev.eliux.monumentaitemdictionary.util.enums;
 
 import dev.eliux.monumentaitemdictionary.Mid;
 import net.minecraft.text.Style;
@@ -7,7 +7,7 @@ import net.minecraft.text.Text;
 import java.util.ArrayList;
 import java.util.List;
 
-import static dev.eliux.monumentaitemdictionary.util.Specialization.*;
+import static dev.eliux.monumentaitemdictionary.util.enums.Specialization.*;
 
 public enum PlayerClass {
 

@@ -10,6 +10,9 @@ import dev.eliux.monumentaitemdictionary.util.*;
 
 import java.util.*;
 
+import dev.eliux.monumentaitemdictionary.util.enums.ItemRegion;
+import dev.eliux.monumentaitemdictionary.util.enums.ItemTier;
+import dev.eliux.monumentaitemdictionary.util.enums.ItemType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
