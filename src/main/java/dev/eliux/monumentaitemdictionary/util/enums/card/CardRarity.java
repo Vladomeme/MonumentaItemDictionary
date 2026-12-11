@@ -9,7 +9,7 @@ public enum CardRarity {
 
     TOKEN       ("Token",       0xDBD8AF),
     COMMON      ("Common",      0xDBD8AF),
-    RATE        ("Rare",        0x4E9CE8),
+    RARE        ("Rare",        0x4E9CE8),
     ULTRA_RARE  ("Ultra Rare",  0xE6A845),
     SECRET_RARE ("Secret Rare", 0xD9576C);
 
@@ -25,7 +25,7 @@ public enum CardRarity {
         return switch (rarity) {
             case "Token" -> TOKEN;
             case "Common" -> COMMON;
-            case "Rare" -> RATE;
+            case "Rare" -> RARE;
             case "Ultra Rare" -> ULTRA_RARE;
             case "Secret Rare" -> SECRET_RARE;
             default -> {

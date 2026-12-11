@@ -274,7 +274,7 @@ public class CardDictionaryGui extends Screen implements LazyScreen {
 
         MutableText name = Text.literal(card.name()).setStyle(
                 Style.EMPTY.withBold(true).withUnderline(card.tier().underlined).withColor(CardFormatter.nameColor(card)));
-        lines.add(centeredText(name, width).asOrderedText());
+        lines.add(CardFormatter.centeredText(name, width).asOrderedText());
         lines.add(topLine.asOrderedText());
 
         MutableText rarity = Text.literal(card.tier().display + " " + card.type().display).setStyle(Style.EMPTY.withColor(CardFormatter.nameColor(card)))
@@ -287,11 +287,11 @@ public class CardDictionaryGui extends Screen implements LazyScreen {
                 rarity.append(pair.getA().cost(pair.getB()));
             }
         }
-        lines.add(centeredText(rarity, width).asOrderedText());
+        lines.add(CardFormatter.centeredText(rarity, width).asOrderedText());
 
         if (!card.species().isEmpty()) {
             String line = card.species().toString();
-            lines.add(centeredText(Text.literal(line.substring(1, line.length() - 1)).setStyle(Styles.TEXT.withItalic(true)), width).asOrderedText());
+            lines.add(CardFormatter.centeredText(Text.literal(line.substring(1, line.length() - 1)).setStyle(Styles.TEXT.withItalic(true)), width).asOrderedText());
         }
         lines.add(OrderedText.EMPTY);
 
@@ -304,10 +304,10 @@ public class CardDictionaryGui extends Screen implements LazyScreen {
             MutableText stats = Text.literal(card.power() + " 🗡").setStyle(Style.EMPTY.withColor(0xF7CC3D))
                     .append(Text.literal(" | ").setStyle(Styles.TEXT))
                     .append(Text.literal(card.health() + "/" + card.health() + " ❤").setStyle(Style.EMPTY.withColor(0xE22727)));
-            lines.add(centeredText(stats, width).asOrderedText());
+            lines.add(CardFormatter.centeredText(stats, width).asOrderedText());
         }
         if (!card.obtainable()) {
-            lines.add(centeredText(Text.literal("Unobtainable").setStyle(Styles.TEXT), width).asOrderedText());
+            lines.add(CardFormatter.centeredText(Text.literal("Unobtainable").setStyle(Styles.TEXT), width).asOrderedText());
         }
 
         MutableText bottomLine = CardFormatter.iconText(card)
@@ -318,18 +318,6 @@ public class CardDictionaryGui extends Screen implements LazyScreen {
         lines.add(bottomLine.asOrderedText());
 
         return lines;
-    }
-
-    private MutableText centeredText(MutableText text, int width) {
-        int textWidth = MinecraftClient.getInstance().textRenderer.getWidth(text);
-        int spaceWidth = MinecraftClient.getInstance().textRenderer.getWidth(Text.of(" "));
-
-        int count = ((width - textWidth) / 2) / spaceWidth;
-        if (count < 0) return text;
-        String space = " ".repeat(count);
-        return Text.literal(space).setStyle(Style.EMPTY.withBold(false))
-                .append(text)
-                .append(space).setStyle(Style.EMPTY.withBold(false));
     }
 
     @Override

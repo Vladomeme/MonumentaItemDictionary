@@ -136,14 +136,11 @@ public class DictionaryController {
         itemGui.isGettingBuildItem = false;
         charmGui.isGettingBuildCharm = false;
 
-        if (lastOpenedScreen == null || lastOpenedScreen instanceof ItemDictionaryGui)
-            open(itemGui);
-        else if (lastOpenedScreen instanceof CharmDictionaryGui)
-            open(charmGui);
-        else if (lastOpenedScreen instanceof CardDictionaryGui)
-            open(cardGui);
-        else
-            open(itemGui);
+        switch (lastOpenedScreen) {
+            case CharmDictionaryGui ignored -> open(charmGui);
+            case CardDictionaryGui ignored -> open(cardGui);
+            case null, default -> open(itemGui);
+        }
     }
 
     public void open(Screen screen) {
@@ -703,6 +700,8 @@ public class DictionaryController {
         JsonObject data = new Gson().fromJson(readStringData("config/mid/cards.json"), JsonObject.class);
 
         if (!data.has("cards")) return;
+        cards.clear();
+
         JsonArray jsonArray = data.getAsJsonArray("cards");
 
         for (JsonElement cardElement : jsonArray) {
