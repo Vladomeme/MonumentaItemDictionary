@@ -19,6 +19,12 @@ public record DictionaryCard(String name, String[] description, int id, List<Pai
         return false;
     }
 
+    public int totalCost() {
+        int sum = 0;
+        for (Pair<ManaType, Integer> pair : manaCost) sum += pair.getB();
+        return sum;
+    }
+
     @Override
     public int compareTo(@NotNull DictionaryCard o) {
         int value = type.ordinal() - o.type.ordinal();

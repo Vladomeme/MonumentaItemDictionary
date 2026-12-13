@@ -30,8 +30,8 @@ public class CardDictionaryGui extends Screen implements LazyScreen {
 
     public final int sideMenuWidth = 40;
     public final int labelMenuHeight = 30;
-    public final int itemPadding = 7;
-    public final int itemSize = 25;
+    public final int itemPadding = 8;
+    public final int itemSize = 40;
     private int scrollPixels = 0;
 
     private long lastAltPressed = 0;
@@ -164,7 +164,7 @@ public class CardDictionaryGui extends Screen implements LazyScreen {
         context.fill(0, 0, width, labelMenuHeight, Colors.GRAY);
         context.drawHorizontalLine(0, width, labelMenuHeight, Colors.WHITE);
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("Monumenta Card Dictionary").setStyle(Styles.BOLD),
-                width / 2, (labelMenuHeight - textRenderer.fontHeight) / 2, Colors.CHARM_TITLE);
+                width / 2, (labelMenuHeight - textRenderer.fontHeight) / 2, Colors.PURPLE);
         context.getMatrices().pop();
 
         // draw gui elements

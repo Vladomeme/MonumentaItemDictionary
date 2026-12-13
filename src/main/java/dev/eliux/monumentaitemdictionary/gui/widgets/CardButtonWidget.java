@@ -58,8 +58,10 @@ public class CardButtonWidget extends ClickableWidget {
         context.drawBorder(minX, minY, width, height, outlineColor);
 
         context.enableScissor(0, gui.labelMenuHeight + 1, gui.width, gui.height);
-        //(minX + (width / 2) - 7, minY + (height / 2) - 7), change if w/h becomes non-constant
-        context.drawItem(builtItem, minX + 5, minY + 5);
+        context.getMatrices().push();
+        context.getMatrices().scale(2, 2, 1);
+        context.drawItem(builtItem, (minX + 4) / 2, (minY + 4) / 2);
+        context.getMatrices().pop();
         context.disableScissor();
 
         if (hovered) {

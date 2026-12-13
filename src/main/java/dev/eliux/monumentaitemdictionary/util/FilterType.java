@@ -298,7 +298,7 @@ public enum FilterType {
         }
 
         boolean test(Object object, FilterComparator comparator, Object fValue, double fConstant) {
-            if (object instanceof DictionaryCard card) return comparator.test(card.manaCost().stream().mapToInt(Pair::getB).sum(), fConstant);
+            if (object instanceof DictionaryCard card) return comparator.test(card.totalCost(), fConstant);
             return unexpectedType(this, object);
         }
     },
@@ -322,7 +322,7 @@ public enum FilterType {
         }
 
         boolean test(Object object, FilterComparator comparator, Object fValue, double fConstant) {
-            if (object instanceof DictionaryCard card) return comparator.test(card.health(), fConstant);
+            if (object instanceof DictionaryCard card) return comparator.test(card.power(), fConstant);
             return unexpectedType(this, object);
         }
     },
@@ -332,7 +332,7 @@ public enum FilterType {
         }
 
         boolean test(Object object, FilterComparator comparator, Object fValue, double fConstant) {
-            if (object instanceof DictionaryCard card) return comparator.test(card.power(), fConstant);
+            if (object instanceof DictionaryCard card) return comparator.test(card.health(), fConstant);
             return unexpectedType(this, object);
         }
     },
