@@ -145,7 +145,7 @@ public class CardDictionaryGui extends Screen implements LazyScreen {
             else {
                 context.drawCenteredTextWithShadow(textRenderer, "Found No Cards", width / 2, labelMenuHeight + 10, Colors.BRIGHT_RED);
 
-                if (controller.charms.isEmpty()) {
+                if (controller.cards.isEmpty()) {
                     context.drawCenteredTextWithShadow(textRenderer, "It seems like there were no cards to begin with...",
                             width / 2, labelMenuHeight + 30, Colors.BRIGHT_RED);
                     context.drawCenteredTextWithShadow(textRenderer, "Try clicking the Reload All Data button in the top left",
