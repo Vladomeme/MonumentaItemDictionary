@@ -11,6 +11,7 @@ import dev.eliux.monumentaitemdictionary.util.enums.*;
 import dev.eliux.monumentaitemdictionary.util.enums.card.CardRarity;
 import dev.eliux.monumentaitemdictionary.util.enums.card.CardTier;
 import dev.eliux.monumentaitemdictionary.util.enums.card.CardType;
+import dev.eliux.monumentaitemdictionary.util.enums.card.ManaType;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import oshi.util.tuples.Pair;
@@ -301,6 +302,20 @@ public enum FilterType {
             return unexpectedType(this, object);
         }
     },
+    CARD_MANA_TYPE ("Mana Type", PRESENCE, true) {
+        void setChoices(DropdownWidget widget) {
+            widget.setChoices(Arrays.stream(ManaType.values()).map(card -> card.display).toList());
+        }
+
+        Object parseValue(String value) {
+            return ManaType.of(value.toLowerCase());
+        }
+
+        boolean test(Object object, FilterComparator comparator, Object fValue, double fConstant) {
+            if (object instanceof DictionaryCard card) return comparator.test(card.hasMana((ManaType) fValue));
+            return unexpectedType(this, object);
+        }
+    },
     CARD_POWER ("Damage", NUMERIC, false) {
         void setChoices(DropdownWidget widget) {
             widget.setChoices(List.of());
@@ -396,6 +411,7 @@ public enum FilterType {
             case "Rarity" -> CARD_RARITY;
             case "Species" -> CARD_SPECIES;
             case "Mana Cost" -> CARD_MANA_COST;
+            case "Mana Type" -> CARD_MANA_TYPE;
             case "Damage" -> CARD_POWER;
             case "Health" -> CARD_HEALTH;
             case "Obtainable" -> CARD_OBTAINABLE;

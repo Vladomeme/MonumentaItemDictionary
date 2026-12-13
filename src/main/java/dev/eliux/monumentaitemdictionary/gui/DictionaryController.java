@@ -117,7 +117,8 @@ public class DictionaryController {
         List<FilterType> charmFilterTypes = List.of(FilterType.CHARM_TIER, FilterType.CHARM_LOCATION, FilterType.SKILL_MODIFIER,
                 FilterType.CHARM_CLASS, FilterType.CHARM_POWER, FilterType.CHARM_STAT, FilterType.CHARM_BASE_ITEM);
         List<FilterType> cardFilterTypes = List.of(FilterType.CARD_TYPE, FilterType.CARD_TIER, FilterType.CARD_RARITY,
-                FilterType.CARD_SPECIES, FilterType.CARD_MANA_COST, FilterType.CARD_POWER, FilterType.CARD_HEALTH, FilterType.CARD_OBTAINABLE);
+                FilterType.CARD_SPECIES, FilterType.CARD_MANA_COST, FilterType.CARD_MANA_TYPE, FilterType.CARD_POWER,
+                FilterType.CARD_HEALTH, FilterType.CARD_OBTAINABLE);
         List<FilterType> buildFilterTypes = List.of(FilterType.REGION, FilterType.BUILD_CLASS, FilterType.SPECIALIZATION);
 
         itemFilterGui = new FilterGui("Item Filter Menu", "Item Filters", 150,

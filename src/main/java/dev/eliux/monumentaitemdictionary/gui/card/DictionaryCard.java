@@ -12,6 +12,13 @@ import java.util.List;
 public record DictionaryCard(String name, String[] description, int id, List<Pair<ManaType, Integer>> manaCost, int power, int health,
                              CardType type, CardTier tier, CardRarity rarity, List<String> species, boolean obtainable) implements Comparable<DictionaryCard> {
 
+    public boolean hasMana(ManaType type) {
+        for (Pair<ManaType, Integer> pair : manaCost) {
+            if (pair.getA().equals(type)) return true;
+        }
+        return false;
+    }
+
     @Override
     public int compareTo(@NotNull DictionaryCard o) {
         int value = type.ordinal() - o.type.ordinal();
