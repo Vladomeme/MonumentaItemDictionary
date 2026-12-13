@@ -9,6 +9,7 @@ public class Colors {
     public static final int RED = 0xFFFF0000;
     public static final int BRIGHT_RED = 0xFFFF2222;
     public static final int YELLOW = 0xFFFFFF00;
+    public static final int PURPLE = 0xFFAA00AA;
     public static final int CLEAR = 0x00000000;
     public static final int LIME_CLEAR = 0x000FF000;
 
