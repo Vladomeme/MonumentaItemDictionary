@@ -7,17 +7,19 @@ import net.minecraft.text.Text;
 
 public enum ManaType {
 
-    NIHILO (0xBBC4C4),
-    FIRE   (0xF04B3C),
-    EARTH  (0x29A611),
-    WATER  (0x24DFF0),
-    AIR    (0xEBE5B0),
-    LIGHT  (0xFFAF1A),
-    DARK   (0x820F99);
+    NIHILO ("Nihilo", 0xBBC4C4),
+    FIRE   ("Fire",   0xF04B3C),
+    EARTH  ("Earth",  0x29A611),
+    WATER  ("Water",  0x24DFF0),
+    AIR    ("Air",    0xEBE5B0),
+    LIGHT  ("Light",  0xFFAF1A),
+    DARK   ("Dark",   0x820F99);
 
+    public final String display;
     public final Style style;
 
-    ManaType(int color) {
+    ManaType(String display, int color) {
+        this.display = display;
         this.style = Style.EMPTY.withColor(color);
     }
 
