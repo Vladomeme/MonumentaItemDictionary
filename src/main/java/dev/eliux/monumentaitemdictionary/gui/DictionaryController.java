@@ -137,11 +137,14 @@ public class DictionaryController {
         itemGui.isGettingBuildItem = false;
         charmGui.isGettingBuildCharm = false;
 
-        switch (lastOpenedScreen) {
-            case CharmDictionaryGui ignored -> open(charmGui);
-            case CardDictionaryGui ignored -> open(cardGui);
-            case null, default -> open(itemGui);
-        }
+        if (lastOpenedScreen == null || lastOpenedScreen instanceof ItemDictionaryGui)
+            open(itemGui);
+        else if (lastOpenedScreen instanceof CharmDictionaryGui)
+            open(charmGui);
+        else if (lastOpenedScreen instanceof CardDictionaryGui)
+            open(cardGui);
+        else
+            open(itemGui);
     }
 
     public void open(Screen screen) {
