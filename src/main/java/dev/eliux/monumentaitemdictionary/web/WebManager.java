@@ -9,13 +9,11 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
+import java.util.concurrent.*;
 
 public class WebManager {
 
@@ -23,30 +21,56 @@ public class WebManager {
         ChatHud chat = MinecraftClient.getInstance().inGameHud.getChatHud();
 
         new Thread(() -> {
-            try (HttpClient client = HttpClient.newHttpClient()) {
+            try (HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()) {
                 List<CompletableFuture<HttpResponse<String>>> futures = new ArrayList<>(requests.length);
 
                 for (WebRequest request : requests) {
                     CompletableFuture<HttpResponse<String>> future = client.sendAsync(
-                            HttpRequest.newBuilder().uri(URI.create(request.url)).timeout(Duration.ofMinutes(1)).GET().build(),
-                            HttpResponse.BodyHandlers.ofString());
+                            HttpRequest.newBuilder().GET().uri(URI.create(request.url)).build(),
+                            HttpResponse.BodyHandlers.ofString()).orTimeout(60, TimeUnit.SECONDS);
                     futures.add(future);
                     request.future = future;
                 }
-                CompletableFuture.allOf(futures.toArray(new CompletableFuture<?>[0])).get(60, TimeUnit.SECONDS);
-                onSuccess.run();
-                chat.addMessage(Text.literal("Monumenta Item Dictionary data request is finished.").setStyle(Styles.GREEN));
+
+                CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).whenComplete((unused, throwable) -> {
+                    if (throwable == null) {
+                        onSuccess.run();
+                        chat.addMessage(Text.literal("Monumenta Item Dictionary data request is finished.").setStyle(Styles.GREEN));
+                    }
+                    else {
+                        if (throwable instanceof CompletionException e) {
+                            switch (e.getCause()) {
+                                case InterruptedException ignored -> {
+                                    chat.addMessage(Text.literal("Monumenta Item Dictionary data request was interrupted.").setStyle(Styles.RED));
+                                }
+                                case ExecutionException ignored -> {
+                                    chat.addMessage(Text.literal("An error occurred during an Monumenta Item Dictionary data request.").setStyle(Styles.RED));
+                                    e.printStackTrace();
+                                }
+                                case TimeoutException ignored -> {
+                                    chat.addMessage(Text.literal("Monumenta Item Dictionary data request timed out, API might be unreachable. Try again later.").setStyle(Styles.RED));
+                                }
+                                case HttpTimeoutException ignored -> {
+                                    chat.addMessage(Text.literal("Monumenta Item Dictionary data request timed out, API might be unreachable. Try again later.").setStyle(Styles.RED));
+                                }
+                                default -> {
+                                    chat.addMessage(Text.literal("Monumenta Item Dictionary data request failed: unexpected error.").setStyle(Styles.RED));
+                                    e.printStackTrace();
+                                }
+                            }
+                        }
+                        else {
+                            chat.addMessage(Text.literal("Monumenta Item Dictionary data request failed: unexpected error.").setStyle(Styles.RED));
+                            throwable.printStackTrace();
+                        }
+                        onFailure.run();
+                    }
+                });
                 return;
             }
-            catch (InterruptedException e) {
-                chat.addMessage(Text.literal("Monumenta Item Dictionary data request was interrupted.").setStyle(Styles.RED));
-            }
-            catch (ExecutionException e) {
-                chat.addMessage(Text.literal("An error occurred during an Monumenta Item Dictionary data request.").setStyle(Styles.RED));
+            catch (Exception e) {
+                chat.addMessage(Text.literal("Monumenta Item Dictionary data request failed: unexpected error.").setStyle(Styles.RED));
                 e.printStackTrace();
-            }
-            catch (TimeoutException e) {
-                chat.addMessage(Text.literal("Monumenta Item Dictionary data request timed out, API might be unreachable. Try again later.").setStyle(Styles.RED));
             }
             onFailure.run();
         }).start();

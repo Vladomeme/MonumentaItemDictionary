@@ -189,6 +189,8 @@ public class CardDictionaryGui extends Screen implements LazyScreen {
 
         cardButtons.clear();
         int columns = (width - sideMenuWidth - 5) / (itemSize + itemPadding);
+        if (columns == 0) return; //what?
+
         for (int i = 0; i != controller.validCards.size(); i++) {
             DictionaryCard card = controller.validCards.get(i);
             int row = i / columns;

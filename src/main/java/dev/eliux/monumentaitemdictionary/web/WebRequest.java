@@ -15,7 +15,7 @@ public class WebRequest {
     }
 
     public boolean isSuccess() {
-        return !future.isCancelled() && !future.isCompletedExceptionally();
+        return future.isDone() && !future.isCancelled() && !future.isCompletedExceptionally();
     }
 
     public String result() {

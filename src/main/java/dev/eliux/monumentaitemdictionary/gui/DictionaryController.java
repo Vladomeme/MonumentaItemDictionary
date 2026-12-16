@@ -154,7 +154,8 @@ public class DictionaryController {
 
     private String readStringData(String path) {
         try {
-            return Files.readString(Path.of(path), StandardCharsets.UTF_8);
+            String data = Files.readString(Path.of(path), StandardCharsets.UTF_8);
+            if (data.charAt(0) == '{' || data.charAt(0) == '[') return data;
         }
         catch (IOException e) {
             Mid.LOGGER.warn("Monumenta Item Dictionary file not found: {}", path);
@@ -164,6 +165,10 @@ public class DictionaryController {
 
     @SuppressWarnings("ResultOfMethodCallIgnored") //mkdirs(), createNewFile()
     private void writeStringData(String writeData, String path) {
+        if (writeData.charAt(0) != '{' && writeData.charAt(0) != '[') {
+            Mid.LOGGER.warn("[MID] Attempted to write data that is not a JSON object to {}.", path);
+            return;
+        }
         try {
             File targetFile = new File(path);
 
@@ -177,25 +182,11 @@ public class DictionaryController {
         }
     }
 
-    @SuppressWarnings("ResultOfMethodCallIgnored") //createNewFile()
-    public String readJsonBuild() {
-        try {
-            File buildsFile = new File("config/mid/builds.json");
-            buildsFile.createNewFile();
-            return Files.readString(buildsFile.toPath(), StandardCharsets.UTF_8);
-        }
-        catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        return null;
-    }
-
     public void writeJsonBuild(JsonObject jsonBuild, int id) {
         try {
             File file = new File("config/mid/builds.json");
 
-            JsonObject fileBuilds = JsonParser.parseString((readJsonBuild().isEmpty()) ? "{}" : readJsonBuild()).getAsJsonObject();
+            JsonObject fileBuilds = JsonParser.parseString(readStringData("config/mid/builds.json")).getAsJsonObject();
             fileBuilds.add(String.valueOf(id), jsonBuild);
 
             FileUtils.writeStringToFile(file, fileBuilds.toString(), StandardCharsets.UTF_8);
@@ -206,9 +197,8 @@ public class DictionaryController {
     }
 
     public void requestAndUpdate() {
-        Mid.LOGGER.info("Started Data Request");
-
         if (isRequesting) return;
+        Mid.LOGGER.info("[MID] Started Data Request");
         isRequesting = true;
 
         WebRequest locationsRequest = new WebRequest("https://api.playmonumenta.com/locations");
@@ -237,67 +227,58 @@ public class DictionaryController {
                 loadCharms();
                 charmGui.buildCharmList();
 
-                isRequesting = false;
-                Mid.LOGGER.info("Finished Data Request - Success");
+                Mid.LOGGER.info("[MID] Finished Data Request - Success");
             }
+            isRequesting = false;
         }, () -> {
             isRequesting = false;
-            Mid.LOGGER.info("Finished Data Request - Failure");
+            Mid.LOGGER.info("[MID] Finished Data Request - Failure");
         }, locationsRequest, skillsRequest, itemsRequest, cardsRequest);
     }
 
     public void loadBuilds() {
-        try {
-            List<DictionaryBuild> buildsInFile = new ArrayList<>();
+        builds.clear();
 
-            JsonElement jsonBuilds = JsonParser.parseString(readJsonBuild());
-            if (jsonBuilds instanceof JsonNull) return;
+        JsonObject data = new Gson().fromJson(readStringData("config/mid/builds.json"), JsonObject.class);
 
-            JsonObject data = new Gson().fromJson(jsonBuilds, JsonObject.class);
+        for (Map.Entry<String, JsonElement> buildElement : data.asMap().entrySet()) {
+            int id = Integer.parseInt(buildElement.getKey());
+            JsonObject buildData = (JsonObject) buildElement.getValue();
 
-            for (Map.Entry<String, JsonElement> buildElement : data.asMap().entrySet()) {
-                int id = Integer.parseInt(buildElement.getKey());
-                JsonObject buildData = (JsonObject) buildElement.getValue();
+            String buildName = buildData.get("name").getAsString();
+            ItemRegion buildRegion = ItemRegion.of(buildData.get("region").getAsString());
+            PlayerClass buildClass = PlayerClass.of(buildData.get("class").getAsString());
+            Specialization buildSpecialization = Specialization.of(buildData.get("specialization").getAsString());
+            boolean buildFavorite = buildData.get("favorite").getAsBoolean();
 
-                String buildName = buildData.get("name").getAsString();
-                ItemRegion buildRegion = ItemRegion.of(buildData.get("region").getAsString());
-                PlayerClass buildClass = PlayerClass.of(buildData.get("class").getAsString());
-                Specialization buildSpecialization = Specialization.of(buildData.get("specialization").getAsString());
-                boolean buildFavorite = buildData.get("favorite").getAsBoolean();
+            JsonObject itemToShow = buildData.get("item_to_show").getAsJsonObject();
+            String itemToShowName = itemToShow.get("name").getAsString();
+            boolean itemToShowIsExalted = itemToShow.get("exalted").getAsBoolean();
 
-                JsonObject itemToShow = buildData.get("item_to_show").getAsJsonObject();
-                String itemToShowName = itemToShow.get("name").getAsString();
-                boolean itemToShowIsExalted = itemToShow.get("exalted").getAsBoolean();
+            DictionaryItem buildItemToShow = getItemByName(itemToShowName, itemToShowIsExalted);
 
-                DictionaryItem buildItemToShow = getItemByName(itemToShowName, itemToShowIsExalted);
+            List<DictionaryItem> buildItems = new ArrayList<>();
+            JsonObject rawItems = buildData.get("items").getAsJsonObject();
 
-                List<DictionaryItem> buildItems = new ArrayList<>();
-                JsonObject rawItems = buildData.get("items").getAsJsonObject();
-
-                for (String item : rawItems.asMap().keySet()) {
-                    JsonObject itemJsonObject = rawItems.get(item).getAsJsonObject();
-                    if (!itemJsonObject.has("name")) {
-                        buildItems.add(null);
-                        continue;
-                    }
-                    boolean isExalted = itemJsonObject.get("exalted").getAsBoolean();
-                    String itemName = itemJsonObject.get("name").getAsString();
-
-                    buildItems.add(getItemByName(itemName, isExalted));
+            for (String item : rawItems.asMap().keySet()) {
+                JsonObject itemJsonObject = rawItems.get(item).getAsJsonObject();
+                if (!itemJsonObject.has("name")) {
+                    buildItems.add(null);
+                    continue;
                 }
+                boolean isExalted = itemJsonObject.get("exalted").getAsBoolean();
+                String itemName = itemJsonObject.get("name").getAsString();
 
-                List<DictionaryCharm> buildCharms = new ArrayList<>();
-                JsonArray rawCharms = buildData.get("charms").getAsJsonArray();
-                for (JsonElement charm : rawCharms) {
-                    DictionaryCharm dictionaryCharm = getCharmByName(charm.getAsString());
-                    if (dictionaryCharm != null) buildCharms.add(dictionaryCharm);
-                }
-                buildsInFile.add(new DictionaryBuild(buildName, buildItems, buildCharms, buildItemToShow, buildRegion, buildClass, buildSpecialization, buildFavorite, id));
+                buildItems.add(getItemByName(itemName, isExalted));
             }
-            builds = buildsInFile;
-        }
-        catch (Exception e) {
-            e.printStackTrace();
+
+            List<DictionaryCharm> buildCharms = new ArrayList<>();
+            JsonArray rawCharms = buildData.get("charms").getAsJsonArray();
+            for (JsonElement charm : rawCharms) {
+                DictionaryCharm dictionaryCharm = getCharmByName(charm.getAsString());
+                if (dictionaryCharm != null) buildCharms.add(dictionaryCharm);
+            }
+            builds.add(new DictionaryBuild(buildName, buildItems, buildCharms, buildItemToShow, buildRegion, buildClass, buildSpecialization, buildFavorite, id));
         }
     }
 
@@ -397,10 +378,9 @@ public class DictionaryController {
         Map<String, NbtCompound> statMap = new HashMap<>();
 
         try {
-            String rawData = readStringData("config/mid/items.json");
-
             items.clear();
-            JsonObject data = new Gson().fromJson(rawData, JsonObject.class);
+
+            JsonObject data = new Gson().fromJson(readStringData("config/mid/items.json"), JsonObject.class);
             for (Map.Entry<String, JsonElement> itemEntry : data.asMap().entrySet()) {
                 JsonObject itemData = (JsonObject) itemEntry.getValue();
 
@@ -947,7 +927,7 @@ public class DictionaryController {
         try {
             File file = new File("config/mid/builds.json");
 
-            JsonObject fileBuilds = JsonParser.parseString(readJsonBuild()).getAsJsonObject();
+            JsonObject fileBuilds = JsonParser.parseString(readStringData("config/mid/builds.json")).getAsJsonObject();
 
             for (String buildIdString : fileBuilds.asMap().keySet()) {
                 int buildId = Integer.parseInt(buildIdString);
@@ -968,7 +948,7 @@ public class DictionaryController {
     }
 
     public boolean idExists(int id) {
-        JsonElement fileBuildsElement = JsonParser.parseString(readJsonBuild());
+        JsonElement fileBuildsElement = JsonParser.parseString(readStringData("config/mid/builds.json"));
         if (fileBuildsElement instanceof JsonNull) return false;
         JsonObject fileBuilds = fileBuildsElement.getAsJsonObject();
 
@@ -982,7 +962,7 @@ public class DictionaryController {
         try {
             File file = new File("config/mid/builds.json");
 
-            JsonObject fileBuilds = JsonParser.parseString(readJsonBuild()).getAsJsonObject();
+            JsonObject fileBuilds = JsonParser.parseString(readStringData("config/mid/builds.json")).getAsJsonObject();
 
             fileBuilds.remove(String.valueOf(id));
 
